@@ -36,6 +36,7 @@ export type TeamLeaderboardEntry = {
   is_solo?: boolean
   member_count: number
   score: number
+  weeklySolves?: number
   last_solve: string | null
   rank: number
 }

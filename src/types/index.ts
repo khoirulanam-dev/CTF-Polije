@@ -76,6 +76,7 @@ export type LeaderboardEntry = {
   username: string
   score: number
   rank: number
+  weeklySolves?: number
   picture?: string | null
   progress: {
     date: string

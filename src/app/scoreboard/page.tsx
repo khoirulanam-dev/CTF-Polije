@@ -16,6 +16,7 @@ import { motion } from 'framer-motion'
 import Loader from '@/components/custom/loading'
 import TitlePage from '@/components/custom/TitlePage'
 import { Button } from '@/components/ui/button'
+import { TrendingUp } from 'lucide-react'
 
 import { getEventSettings, LeaderboardPeriod, TeamLeaderboardEntry } from '@/lib/engagement'
 import { getPublicSeasons } from '@/lib/seasons'
@@ -442,7 +443,18 @@ export default function ScoreboardPage() {
                             </td>
                             <td className="py-3 font-semibold text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition">
                               <div className="flex items-center justify-between gap-2 pr-2">
-                                <span className="truncate">{entry.team_name}</span>
+                                <div className="flex items-center gap-2 min-w-0">
+                                  <span className="truncate">{entry.team_name}</span>
+                                  {(entry.weeklySolves ?? 0) > 0 && (
+                                    <span
+                                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-700 border border-emerald-500/30 dark:bg-emerald-500/20 dark:text-emerald-400 dark:border-emerald-500/30 shrink-0"
+                                      title={`Aktif minggu ini: ${entry.weeklySolves} soal diselesaikan`}
+                                    >
+                                      <TrendingUp className="w-3 h-3 stroke-[2.5]" />
+                                      <span>{entry.weeklySolves}</span>
+                                    </span>
+                                  )}
+                                </div>
                                 <span className="text-[11px] font-normal text-slate-400 group-hover:text-blue-500 dark:group-hover:text-blue-400 opacity-0 group-hover:opacity-100 transition shrink-0 hidden sm:inline">
                                   Lihat detail →
                                 </span>

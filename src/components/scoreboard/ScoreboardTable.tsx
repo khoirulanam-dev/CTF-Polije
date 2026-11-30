@@ -13,6 +13,7 @@ import { Button } from "../ui/button";
 import ImageWithFallback from "@/components/ImageWithFallback";
 import { LeaderboardEntry } from "@/types";
 import { usePresence } from "@/contexts/PresenceContext";
+import { TrendingUp } from "lucide-react";
 
 interface ScoreboardTableProps {
   leaderboard: LeaderboardEntry[];
@@ -150,6 +151,15 @@ const ScoreboardTable: React.FC<ScoreboardTableProps> = ({
                         {isCurrentUser && (
                           <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-blue-100 text-blue-700 border border-blue-200 dark:bg-blue-500/20 dark:text-blue-300 dark:border-blue-500/40">
                             YOU
+                          </span>
+                        )}
+                        {(entry.weeklySolves ?? 0) > 0 && (
+                          <span
+                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-700 border border-emerald-500/30 dark:bg-emerald-500/20 dark:text-emerald-400 dark:border-emerald-500/30 shrink-0"
+                            title={`Aktif minggu ini: ${entry.weeklySolves} soal diselesaikan`}
+                          >
+                            <TrendingUp className="w-3 h-3 stroke-[2.5]" />
+                            <span>{entry.weeklySolves}</span>
                           </span>
                         )}
                       </div>

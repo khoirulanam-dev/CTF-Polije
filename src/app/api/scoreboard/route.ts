@@ -83,6 +83,15 @@ export async function GET(req: Request) {
     let periodStart: string | null = null
     const now = new Date()
 
+    // Start of current ISO week (Monday 00:00:00 WIB / UTC+7) for weekly active badge
+    const wibOffsetMs = 7 * 60 * 60 * 1000
+    const nowWib = new Date(now.getTime() + wibOffsetMs)
+    const wibDay = nowWib.getUTCDay()
+    const diffToMonday = wibDay === 0 ? 6 : wibDay - 1
+    nowWib.setUTCDate(nowWib.getUTCDate() - diffToMonday)
+    nowWib.setUTCHours(0, 0, 0, 0)
+    const weekStartMs = nowWib.getTime() - wibOffsetMs
+
     if (period === 'today') {
       const startOfDay = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), 0, 0, 0))
       periodStart = startOfDay.toISOString()
@@ -149,6 +158,7 @@ export async function GET(req: Request) {
         team_name: string
         member_count: number
         score: number
+        weeklySolves: number
         last_solve: string | null
       }> = {}
 
@@ -158,6 +168,7 @@ export async function GET(req: Request) {
           team_name: t.name,
           member_count: teamMemberCounts[t.id] || 0,
           score: 0,
+          weeklySolves: 0,
           last_solve: null,
         }
       }
@@ -178,7 +189,11 @@ export async function GET(req: Request) {
 
         const pts = challMap.get(s.challenge_id) || 0
         teamStats[tid].score += pts
-        if (!teamStats[tid].last_solve || new Date(s.created_at) > new Date(teamStats[tid].last_solve!)) {
+        const solveMs = new Date(s.created_at).getTime()
+        if (solveMs >= weekStartMs) {
+          teamStats[tid].weeklySolves += 1
+        }
+        if (!teamStats[tid].last_solve || solveMs > new Date(teamStats[tid].last_solve!).getTime()) {
           teamStats[tid].last_solve = s.created_at
         }
       }
@@ -223,6 +238,7 @@ export async function GET(req: Request) {
     const userStats: Record<string, {
       score: number
       solvesCount: number
+      weeklySolves: number
       lastSolve: string | null
     }> = {}
 
@@ -234,6 +250,7 @@ export async function GET(req: Request) {
         userStats[s.user_id] = {
           score: 0,
           solvesCount: 0,
+          weeklySolves: 0,
           lastSolve: s.created_at,
         }
         userProgressMap[s.user_id] = []
@@ -242,7 +259,11 @@ export async function GET(req: Request) {
       const pts = challMap.get(s.challenge_id) || 0
       userStats[s.user_id].score += pts
       userStats[s.user_id].solvesCount += 1
-      if (!userStats[s.user_id].lastSolve || new Date(s.created_at) > new Date(userStats[s.user_id].lastSolve!)) {
+      const solveMs = new Date(s.created_at).getTime()
+      if (solveMs >= weekStartMs) {
+        userStats[s.user_id].weeklySolves += 1
+      }
+      if (!userStats[s.user_id].lastSolve || solveMs > new Date(userStats[s.user_id].lastSolve!).getTime()) {
         userStats[s.user_id].lastSolve = s.created_at
       }
 
@@ -295,6 +316,7 @@ export async function GET(req: Request) {
           username: u?.username || 'Unknown',
           score: userStats[uid].score,
           solvesCount: userStats[uid].solvesCount,
+          weeklySolves: userStats[uid].weeklySolves,
           last_solve: userStats[uid].lastSolve,
           picture: u?.avatar_url || null,
           progress: userProgressMap[uid] || [],
