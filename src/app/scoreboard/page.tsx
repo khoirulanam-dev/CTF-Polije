@@ -126,6 +126,7 @@ export default function ScoreboardPage() {
           username: t.username,
           score: t.score ?? 0,
           rank: t.rank,
+          weeklySolves: t.weeklySolves ?? 0,
           picture: t.picture || null,
           progress: (t.progress || []).map((p: any) => ({
             date: String(p.date),
