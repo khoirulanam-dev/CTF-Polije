@@ -214,6 +214,12 @@ export async function submitFlag(challengeId: string, flag: string) {
       .maybeSingle();
 
     const season = (chall as any)?.seasons;
+    if (season && season.status === 'archived') {
+      return {
+        success: false,
+        message: `Musim ${season.name || ''} sudah berakhir (Arsip). Pengiriman flag sudah dinonaktifkan.`,
+      };
+    }
     if (season && season.status === 'draft') {
       const admin = await isAdmin();
       if (!admin) {

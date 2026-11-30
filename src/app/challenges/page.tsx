@@ -936,14 +936,14 @@ export default function ChallengesPage() {
               <div>
                 <div className="flex items-center gap-2">
                   <span className="text-xs uppercase font-bold tracking-wider px-2 py-0.5 rounded bg-slate-700/80 text-slate-200 border border-slate-600">
-                    Mode Latihan (Arsip)
+                    Arsip Musim
                   </span>
                   <span className="text-xs font-semibold text-slate-400">
                     {currentViewedSeason.name} (Telah Berakhir)
                   </span>
                 </div>
                 <p className="text-xs sm:text-sm text-slate-300 mt-1">
-                  Menampilkan {challenges.length} soal dari musim lampau. Anda tetap dapat mengerjakan soal ini untuk latihan mengasah kemampuan!
+                  Menampilkan {challenges.length} soal dari musim yang telah berakhir. Anda dapat melihat detail soal sebagai arsip, sementara pengiriman flag sudah ditutup.
                 </p>
               </div>
             </div>
@@ -1283,6 +1283,7 @@ export default function ChallengesPage() {
           showHintModal={showHintModal}
           setShowHintModal={setShowHintModal}
           cooldownRemaining={selectedChallenge ? (cooldowns[selectedChallenge.id] || 0) : 0}
+          isArchivedSeason={isArchivedView}
         />
       )}
       </div>

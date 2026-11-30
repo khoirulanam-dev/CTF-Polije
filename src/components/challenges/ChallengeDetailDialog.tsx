@@ -29,6 +29,7 @@ interface ChallengeDetailDialogProps {
   showHintModal: { challenge: ChallengeWithSolve | null, hintIdx?: number };
   setShowHintModal: (modal: { challenge: ChallengeWithSolve | null, hintIdx?: number }) => void;
   cooldownRemaining?: number;
+  isArchivedSeason?: boolean;
 }
 
 const ChallengeDetailDialog: React.FC<ChallengeDetailDialogProps> = ({
@@ -48,6 +49,7 @@ const ChallengeDetailDialog: React.FC<ChallengeDetailDialogProps> = ({
   showHintModal,
   setShowHintModal,
   cooldownRemaining = 0,
+  isArchivedSeason = false,
 }) => {
   const [copiedAll, setCopiedAll] = useState<{ [key: string]: boolean }>({});
   const [unlockedHints, setUnlockedHints] = useState<number[]>([]);
@@ -280,8 +282,13 @@ const ChallengeDetailDialog: React.FC<ChallengeDetailDialogProps> = ({
               );
             })()}
 
-            {/* Flag input / Contributor restriction */}
-            {isContributorRole ? (
+            {/* Flag input / Archived & Contributor restriction */}
+            {isArchivedSeason ? (
+              <div className="p-3.5 rounded-lg bg-slate-800/70 border border-slate-600/50 text-slate-300 text-xs font-mono flex items-center gap-2.5">
+                <span className="text-base">🔒</span>
+                <span>Musim ini telah berakhir. Soal hanya dapat dilihat sebagai arsip dan pengiriman flag sudah ditutup.</span>
+              </div>
+            ) : isContributorRole ? (
               <div className="p-3.5 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-mono flex items-center gap-2.5">
                 <span className="text-base">🔒</span>
                 <span>Role Kontributor: Akun kontributor hanya untuk membuat soal dan tidak dapat melakukan submit flag.</span>
