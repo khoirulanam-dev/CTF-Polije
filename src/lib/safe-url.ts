@@ -87,6 +87,58 @@ export function normalizeExternalHttpsUrl(value?: string | null): string {
   return parsed?.toString() || ''
 }
 
+function isPrivateOrLocalHostname(hostname: string): boolean {
+  const host = hostname.toLowerCase().replace(/^\[|\]$/g, '')
+  if (
+    host === 'localhost' ||
+    host === '0.0.0.0' ||
+    host === '::1' ||
+    host.endsWith('.local') ||
+    host.endsWith('.internal') ||
+    !host.includes('.')
+  ) {
+    return true
+  }
+
+  // Block private / link-local IPv4 ranges (10.x, 127.x, 169.254.x, 172.16-31.x, 192.168.x)
+  const ipv4Match = host.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/)
+  if (ipv4Match) {
+    const [, a, b] = ipv4Match.map(Number)
+    if (
+      a === 10 ||
+      a === 127 ||
+      a === 0 ||
+      (a === 169 && b === 254) ||
+      (a === 172 && b >= 16 && b <= 31) ||
+      (a === 192 && b === 168)
+    ) {
+      return true
+    }
+  }
+
+  return false
+}
+
+export function normalizeAvatarUrl(value?: string | null): string {
+  if (!value) return ''
+  const trimmed = value.trim()
+  if (!trimmed) return ''
+
+  // Require explicit https:// for avatar URLs so arbitrary text isn't auto-prefixed
+  if (!/^https:\/\//i.test(trimmed)) {
+    return ''
+  }
+
+  const parsed = parseHttpsUrl(trimmed, 500)
+  if (!parsed) return ''
+
+  if (isPrivateOrLocalHostname(parsed.hostname)) {
+    return ''
+  }
+
+  return parsed.toString()
+}
+
 export function isAllowedAttachmentFileUrl(value?: string | null): boolean {
   const normalized = normalizeExternalHttpsUrl(value)
   if (!normalized) return false

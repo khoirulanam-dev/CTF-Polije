@@ -24,7 +24,7 @@ const nextConfig = {
             "object-src 'self'",
             `script-src ${scriptSources.join(' ')} https://challenges.cloudflare.com https://accounts.google.com https://www.youtube.com https://s.ytimg.com`,
             "style-src 'self' 'unsafe-inline' https://accounts.google.com",
-            "img-src 'self' data: blob: https://*.supabase.co https://avatars.githubusercontent.com https://i.ytimg.com https://*.ytimg.com https://lh3.googleusercontent.com",
+            "img-src 'self' data: blob: https:",
             "font-src 'self' data:",
             "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://vercel.live https://challenges.cloudflare.com https://accounts.google.com https://www.youtube.com",
             "frame-src 'self' blob: https://challenges.cloudflare.com https://accounts.google.com https://www.youtube.com https://www.youtube-nocookie.com https://open.spotify.com https://embed.music.apple.com",

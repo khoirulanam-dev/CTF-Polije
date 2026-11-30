@@ -4,7 +4,7 @@
 import { PostgrestSingleResponse } from '@supabase/supabase-js'
 import { supabase } from './supabase'
 import { User, ChallengeWithSolve } from '@/types'
-import { normalizeProfileUrl } from './safe-url'
+import { normalizeAvatarUrl, normalizeProfileUrl } from './safe-url'
 
 export type UserDetail = {
   id: string
@@ -274,6 +274,11 @@ export async function updateProfile(
   profile: ProfileUpdateInput
 ): Promise<{ error: string | null; profile?: ProfileUpdateResult }> {
   try {
+    const normalizedAvatarUrl = profile.avatar_url ? normalizeAvatarUrl(profile.avatar_url) : ''
+    if (profile.avatar_url && !normalizedAvatarUrl) {
+      return { error: 'Avatar URL tidak valid. Wajib menggunakan HTTPS publik (maks 500 karakter).' }
+    }
+
     const normalizedGithubUrl = normalizeProfileUrl(profile.github_url, 'github_url')
     const normalizedLinkedinUrl = normalizeProfileUrl(profile.linkedin_url, 'linkedin_url')
     const normalizedInstagramUrl = normalizeProfileUrl(profile.instagram_url, 'instagram_url')
@@ -295,7 +300,7 @@ export async function updateProfile(
     const { data, error } = await supabase.rpc('update_profile', {
       p_id: userId,
       p_username: profile.username,
-      p_avatar_url: profile.avatar_url || null,
+      p_avatar_url: normalizedAvatarUrl || null,
       p_bio: profile.bio || null,
       p_github_url: normalizedGithubUrl || null,
       p_linkedin_url: normalizedLinkedinUrl || null,

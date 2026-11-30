@@ -1,7 +1,7 @@
 "use client"
 
 import { ChangeEvent, useEffect, useMemo, useState } from 'react'
-import { Camera, Github, Globe, Instagram, Linkedin } from 'lucide-react'
+import { Camera, Github, Globe, Instagram, Link2, Linkedin, X } from 'lucide-react'
 import { updateProfile, uploadProfileAvatar, ProfileUpdateResult } from '@/lib/users'
 import { isValidUsername } from '@/lib/utils'
 import {
@@ -19,7 +19,7 @@ import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import ImageWithFallback from '@/components/ImageWithFallback'
 import Link from 'next/link'
-import { normalizeProfileUrl } from '@/lib/safe-url'
+import { normalizeAvatarUrl, normalizeProfileUrl } from '@/lib/safe-url'
 
 type Props = {
   userId: string
@@ -59,6 +59,7 @@ export default function EditProfileModal({
   const [username, setUsername] = useState(currentUsername)
   const [avatarUrl, setAvatarUrl] = useState(trimOrEmpty(currentPicture))
   const [avatarFile, setAvatarFile] = useState<File | null>(null)
+  const [showAvatarUrlInput, setShowAvatarUrlInput] = useState(false)
   const [bio, setBio] = useState(trimOrEmpty(currentBio))
   const [githubUrl, setGithubUrl] = useState(trimOrEmpty(currentGithubUrl))
   const [linkedinUrl, setLinkedinUrl] = useState(trimOrEmpty(currentLinkedinUrl))
@@ -73,6 +74,7 @@ export default function EditProfileModal({
     setUsername(currentUsername)
     setAvatarUrl(trimOrEmpty(currentPicture))
     setAvatarFile(null)
+    setShowAvatarUrlInput(false)
     setBio(trimOrEmpty(currentBio))
     setGithubUrl(trimOrEmpty(currentGithubUrl))
     setLinkedinUrl(trimOrEmpty(currentLinkedinUrl))
@@ -92,7 +94,7 @@ export default function EditProfileModal({
   ])
 
   const previewUrl = useMemo(() => {
-    if (!avatarFile) return avatarUrl
+    if (!avatarFile) return normalizeAvatarUrl(avatarUrl)
     return URL.createObjectURL(avatarFile)
   }, [avatarFile, avatarUrl])
 
@@ -176,6 +178,14 @@ export default function EditProfileModal({
         return
       }
       nextAvatarUrl = upload.url
+    } else if (nextAvatarUrl) {
+      const safeAvatar = normalizeAvatarUrl(nextAvatarUrl)
+      if (!safeAvatar) {
+        setError('Avatar URL tidak valid. Gunakan URL HTTPS publik (maks 500 karakter).')
+        setLoading(false)
+        return
+      }
+      nextAvatarUrl = safeAvatar
     }
 
     const result = await updateProfile(userId, {
@@ -225,14 +235,29 @@ export default function EditProfileModal({
               className="rounded-full border border-gray-300 dark:border-gray-600"
               fallbackBg="bg-blue-100 dark:bg-blue-900"
             />
-            <div className="space-y-2">
-              <Label
-                htmlFor="avatar"
-                className="inline-flex cursor-pointer items-center gap-2 rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-3 py-2 text-sm font-semibold text-gray-900 dark:text-gray-100 hover:bg-gray-50 dark:hover:bg-gray-700"
-              >
-                <Camera className="h-4 w-4" />
-                Upload Photo
-              </Label>
+            <div className="flex-1 space-y-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <Label
+                  htmlFor="avatar"
+                  className="inline-flex cursor-pointer items-center gap-2 rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-3 py-2 text-sm font-semibold text-gray-900 dark:text-gray-100 hover:bg-gray-50 dark:hover:bg-gray-700"
+                >
+                  <Camera className="h-4 w-4" />
+                  Upload Photo
+                </Label>
+                <button
+                  type="button"
+                  onClick={() => setShowAvatarUrlInput(prev => !prev)}
+                  disabled={loading}
+                  className={`inline-flex items-center gap-2 rounded-md border px-3 py-2 text-sm font-semibold transition ${
+                    showAvatarUrlInput
+                      ? 'border-blue-500 bg-blue-500/10 text-blue-600 dark:text-blue-400'
+                      : 'border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 hover:bg-gray-50 dark:hover:bg-gray-700'
+                  }`}
+                >
+                  <Link2 className="h-4 w-4" />
+                  Avatar URL
+                </button>
+              </div>
               <Input
                 id="avatar"
                 type="file"
@@ -241,8 +266,38 @@ export default function EditProfileModal({
                 disabled={loading}
                 className="hidden"
               />
+              {showAvatarUrlInput && (
+                <div className="relative flex items-center">
+                  <Input
+                    id="avatarUrl"
+                    type="url"
+                    value={avatarUrl}
+                    onChange={e => {
+                      setAvatarFile(null)
+                      setAvatarUrl(e.target.value)
+                      setError('')
+                    }}
+                    placeholder="https://example.com/avatar.png"
+                    disabled={loading}
+                    className={`${fieldClass} pr-8 text-xs`}
+                  />
+                  {avatarUrl && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAvatarFile(null)
+                        setAvatarUrl('')
+                      }}
+                      title="Hapus URL Avatar"
+                      className="absolute right-2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  )}
+                </div>
+              )}
               <p className="text-xs text-gray-500 dark:text-gray-400">
-                PNG, JPG, WEBP, or GIF. Max 2 MB.
+                PNG, JPG, WEBP, or GIF. Max 2 MB, atau gunakan URL HTTPS publik.
               </p>
             </div>
           </div>
