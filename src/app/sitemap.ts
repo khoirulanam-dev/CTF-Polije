@@ -2,62 +2,51 @@ import { MetadataRoute } from 'next'
 import APP from '@/config'
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = APP.baseUrl
+  const baseUrl = APP.baseUrl.replace(/\/+$/, '')
+  const now = new Date()
 
   return [
     {
       url: baseUrl,
-      lastModified: new Date(),
+      lastModified: now,
       changeFrequency: 'weekly',
       priority: 1.0,
     },
     {
-      url: `${baseUrl}/login`,
-      lastModified: new Date(),
+      url: `${baseUrl}/panduan`,
+      lastModified: now,
       changeFrequency: 'monthly',
-      priority: 0.7,
+      priority: 0.9,
     },
     {
-      url: `${baseUrl}/forgot-password`,
-      lastModified: new Date(),
-      changeFrequency: 'monthly',
-      priority: 0.6,
-    },
-    {
-      url: `${baseUrl}/challenges`,
-      lastModified: new Date(),
+      url: `${baseUrl}/seasons`,
+      lastModified: now,
       changeFrequency: 'weekly',
       priority: 0.9,
     },
     {
-      url: `${baseUrl}/scoreboard`,
-      lastModified: new Date(),
-      changeFrequency: 'weekly',
+      url: `${baseUrl}/rules`,
+      lastModified: now,
+      changeFrequency: 'monthly',
       priority: 0.8,
     },
     {
-      url: `${baseUrl}/rules`,
-      lastModified: new Date(),
+      url: `${baseUrl}/register`,
+      lastModified: now,
       changeFrequency: 'monthly',
-      priority: 0.7,
+      priority: 0.8,
     },
     {
-      url: `${baseUrl}/notification`,
-      lastModified: new Date(),
-      changeFrequency: 'weekly',
-      priority: 0.6,
-    },
-    {
-      url: `${baseUrl}/profile`,
-      lastModified: new Date(),
+      url: `${baseUrl}/register/contributor`,
+      lastModified: now,
       changeFrequency: 'monthly',
       priority: 0.6,
     },
     {
-      url: `${baseUrl}/user/namauser`,
-      lastModified: new Date(),
+      url: `${baseUrl}/login`,
+      lastModified: now,
       changeFrequency: 'monthly',
-      priority: 0.5,
+      priority: 0.6,
     },
   ]
 }

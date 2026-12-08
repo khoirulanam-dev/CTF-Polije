@@ -1,7 +1,8 @@
 export const APP = {
   shortName: 'POLIJE CTF',
   fullName: 'POLIJE CTF Platform',
-  description: 'Platform Internal CTF POLIJE',
+  description:
+    'Platform Capture The Flag (CTF) & latihan cybersecurity Indonesia. Asah skill Web Exploitation, Cryptography, Forensics, Reverse Engineering, Pwn, OSINT & Bug Bounty.',
   flagFormat: 'POLIJE{your_flag_here}',
   year: new Date().getFullYear(),
   challengeCategories: [
@@ -37,9 +38,10 @@ export const APP = {
     Impossible: 'purple',
   },
 
-  // Base URL (otomatis ambil dari env kalau ada)
-  baseUrl:
-    process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000', // opsional fallback
+  // Base URL (otomatis ambil dari env kalau ada, tanpa trailing slash)
+  baseUrl: (
+    process.env.NEXT_PUBLIC_SITE_URL || 'https://www.ctfpolije.my.id'
+  ).replace(/\/+$/, ''),
   image_icon:
     process.env.NEXT_PUBLIC_SITE_ICON || 'favicon.ico',
   image_preview:

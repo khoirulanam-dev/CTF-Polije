@@ -16,7 +16,10 @@ const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
   metadataBase: new URL(APP.baseUrl),
-  title: `${APP.shortName} - ${APP.fullName}`,
+  title: {
+    default: `${APP.shortName} - Platform Capture The Flag & Cybersecurity Indonesia`,
+    template: `%s | ${APP.shortName}`,
+  },
   description: APP.description,
   keywords: [
     "CTF",
@@ -106,27 +109,12 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: `${APP.shortName} - ${APP.fullName}`,
+    title: `${APP.shortName} - Platform Capture The Flag & Cybersecurity Indonesia`,
     description: APP.description,
-    images: [`${APP.baseUrl}/${APP.image_icon}`],
+    images: [`${APP.baseUrl}/${APP.image_preview}`],
   },
-  alternates: {
-    canonical: APP.baseUrl,
-  },
-  other: {
-    "application/ld+json": JSON.stringify({
-      "@context": "https://schema.org",
-      "@type": "WebSite",
-      url: APP.baseUrl,
-      name: `${APP.shortName} - ${APP.fullName}`,
-      description: APP.description,
-      image: `${APP.baseUrl}/${APP.image_icon}`,
-      publisher: {
-        "@type": "Organization",
-        name: APP.fullName,
-        logo: `${APP.baseUrl}/${APP.image_icon}`,
-      },
-    }),
+  verification: {
+    google: "vfE4aUeU-qMBoKX7X8DdQPQPFMSUd7py1p42TOzsavI",
   },
 };
 
@@ -143,9 +131,35 @@ export default function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": `${APP.baseUrl}/#website`,
+        url: APP.baseUrl,
+        name: `${APP.shortName} - ${APP.fullName}`,
+        description: APP.description,
+        inLanguage: "id-ID",
+      },
+      {
+        "@type": "EducationalOrganization",
+        "@id": `${APP.baseUrl}/#organization`,
+        name: APP.fullName,
+        url: APP.baseUrl,
+        logo: `${APP.baseUrl}/${APP.image_preview}`,
+        sameAs: [APP.links.github, APP.links.discord],
+      },
+    ],
+  };
+
   return (
     <html lang="id">
       <body className={inter.className}>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
         <AntiInspect />
         <ThemeProvider>
           <AuthProvider>
