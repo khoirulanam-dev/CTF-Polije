@@ -23,6 +23,7 @@ export default function LoginPage() {
   const [error, setError] = useState("");
   const [captchaToken, setCaptchaToken] = useState("");
   const [turnstileKey, setTurnstileKey] = useState(0);
+  const [turnstileAppearance, setTurnstileAppearance] = useState<"interaction-only" | "always">("interaction-only");
   const captchaTokenRef = useRef(captchaToken);
   captchaTokenRef.current = captchaToken;
 
@@ -56,7 +57,9 @@ export default function LoginPage() {
 
       if (!token) {
         setLoading(false);
-        setError("Verifikasi keamanan sedang diproses. Silakan klik Sign In sekali lagi.");
+        setTurnstileAppearance("always");
+        setTurnstileKey((prev) => prev + 1);
+        setError("Silakan selesaikan verifikasi keamanan di bawah, lalu klik Sign In.");
         return;
       }
     }
@@ -207,7 +210,7 @@ export default function LoginPage() {
 
               <TurnstileWidget
                 key={turnstileKey}
-                appearance="interaction-only"
+                appearance={turnstileAppearance}
                 action="login"
                 onVerify={setCaptchaToken}
                 onExpire={() => setCaptchaToken("")}

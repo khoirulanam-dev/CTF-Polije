@@ -35,8 +35,15 @@ function loadTurnstileScript() {
   scriptPromise = new Promise<void>((resolve, reject) => {
     const existingScript = document.getElementById("turnstile-script") as HTMLScriptElement | null;
     if (existingScript) {
+      if (window.turnstile) {
+        resolve();
+        return;
+      }
       existingScript.addEventListener("load", () => resolve(), { once: true });
-      existingScript.addEventListener("error", () => reject(new Error("Turnstile failed to load")), { once: true });
+      existingScript.addEventListener("error", () => {
+        scriptPromise = null;
+        reject(new Error("Turnstile failed to load"));
+      }, { once: true });
       return;
     }
 
@@ -46,7 +53,10 @@ function loadTurnstileScript() {
     script.async = true;
     script.defer = true;
     script.onload = () => resolve();
-    script.onerror = () => reject(new Error("Turnstile failed to load"));
+    script.onerror = () => {
+      scriptPromise = null;
+      reject(new Error("Turnstile failed to load"));
+    };
     document.head.appendChild(script);
   });
 
@@ -56,7 +66,7 @@ function loadTurnstileScript() {
 type TurnstileWidgetProps = {
   onVerify: (token: string) => void;
   onExpire?: () => void;
-  onError?: () => void;
+  onError?: (errorCode?: string) => void;
   appearance?: "always" | "execute" | "interaction-only";
   action?: string;
   className?: string;
@@ -73,6 +83,7 @@ export default function TurnstileWidget({
   const containerRef = useRef<HTMLDivElement>(null);
   const widgetIdRef = useRef<string | number | null>(null);
   const [isInteractive, setIsInteractive] = useState(appearance === "always");
+  const [loadError, setLoadError] = useState(false);
   const onVerifyRef = useRef(onVerify);
   const onExpireRef = useRef(onExpire);
   const onErrorRef = useRef(onError);
@@ -86,17 +97,17 @@ export default function TurnstileWidget({
     if (!siteKey || !containerRef.current) return;
 
     let cancelled = false;
+    setLoadError(false);
 
     loadTurnstileScript()
       .then(() => {
         if (cancelled || !containerRef.current || !window.turnstile) return;
 
-        // Bersihkan widget lama jika ada
         if (widgetIdRef.current !== null && window.turnstile.remove) {
           try {
             window.turnstile.remove(widgetIdRef.current);
           } catch {
-            // abaikan jika sudah di-remove
+            // ignore
           }
           widgetIdRef.current = null;
         }
@@ -107,13 +118,22 @@ export default function TurnstileWidget({
           appearance,
           action,
           callback: (token) => {
+            setLoadError(false);
             onVerifyRef.current(token);
           },
           "expired-callback": () => {
             onExpireRef.current?.();
+            if (widgetIdRef.current !== null && window.turnstile) {
+              try {
+                window.turnstile.reset(widgetIdRef.current);
+              } catch {
+                // ignore
+              }
+            }
           },
-          "error-callback": () => {
-            onErrorRef.current?.();
+          "error-callback": (errorCode) => {
+            setLoadError(true);
+            onErrorRef.current?.(errorCode);
           },
           "before-interactive-callback": () => {
             setIsInteractive(true);
@@ -123,7 +143,12 @@ export default function TurnstileWidget({
           },
         });
       })
-      .catch(() => onErrorRef.current?.());
+      .catch(() => {
+        if (!cancelled) {
+          setLoadError(true);
+          onErrorRef.current?.("script-load-failed");
+        }
+      });
 
     return () => {
       cancelled = true;
@@ -147,20 +172,19 @@ export default function TurnstileWidget({
   }
 
   return (
-    <div className={`transition-all duration-300 ${isInteractive ? "my-3" : "my-0"} ${className}`}>
+    <div className={`${isInteractive ? "my-3" : "my-0"} ${className}`}>
       {isInteractive && (
         <p className="mb-2 text-center text-xs text-amber-300/90 font-medium">
           🛡️ Verifikasi keamanan diperlukan untuk melanjutkan:
         </p>
       )}
-      <div
-        ref={containerRef}
-        className={`flex justify-center transition-all duration-300 ${
-          isInteractive
-            ? "min-h-[65px] opacity-100"
-            : "h-0 min-h-0 overflow-hidden opacity-0 pointer-events-none"
-        }`}
-      />
+      {loadError && (
+        <p className="mb-2 text-center text-xs text-amber-300/90">
+          Verifikasi Cloudflare gagal dimuat. Nonaktifkan adblocker/Brave Shield jika memblokir challenges.cloudflare.com.
+        </p>
+      )}
+      {/* Jangan sembunyikan container dengan h-0/opacity-0 agar IntersectionObserver Turnstile tetap berjalan */}
+      <div ref={containerRef} className="flex justify-center" />
     </div>
   );
 }
